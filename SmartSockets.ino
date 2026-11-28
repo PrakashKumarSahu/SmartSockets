@@ -1,22 +1,30 @@
-
 #include "arduino_secrets.h"
 #include "thingProperties.h"
 
-#define ESP32_LIGHT_PIN 2 //used for direct testing
-#define LIGHT_PIN 4
-#define FAN_PIN 5
+#define SWITCH_1_PIN 2
+#define SWITCH_2_PIN 4
+#define SWITCH_3_PIN 5
+
+const uint8_t SWITCH_PINS[] = { SWITCH_1_PIN, SWITCH_2_PIN, SWITCH_3_PIN };
+
+/**
+ * Updates a relay output pin and logs the switch state to Serial.
+ */
+void setSwitchState(uint8_t switchNumber, uint8_t pin, bool state) {
+  digitalWrite(pin, state ? HIGH : LOW);
+  Serial.print("Switch ");
+  Serial.print(switchNumber);
+  Serial.println(state ? " ON" : " OFF");
+}
 
 void setup() {
   Serial.begin(9600);
   delay(1500);
 
-  pinMode(ESP32_LIGHT_PIN, OUTPUT);
-  pinMode(LIGHT_PIN, OUTPUT);
-  pinMode(FAN_PIN, OUTPUT);
-
-  digitalWrite(ESP32_LIGHT_PIN, LOW);
-  digitalWrite(LIGHT_PIN, LOW);
-  digitalWrite(FAN_PIN, LOW);
+  for (uint8_t pin : SWITCH_PINS) {
+    pinMode(pin, OUTPUT);
+    digitalWrite(pin, LOW);
+  }
 
   initProperties();
 
@@ -30,20 +38,14 @@ void loop() {
   ArduinoCloud.update();
 }
 
-// Existing ESP32 Light
-void onEsp32LightChange() {
-  digitalWrite(ESP32_LIGHT_PIN, ESP32Light ? HIGH : LOW);
-  Serial.println(ESP32Light ? "ESP32 Light ON" : "ESP32 Light OFF");
+void onSwitch1Change() {
+  setSwitchState(1, SWITCH_1_PIN, Switch1 ? true : false);
 }
 
-// Light
-void onLightChange() {
-  digitalWrite(LIGHT_PIN, Light ? HIGH : LOW);
-  Serial.println(Light ? "Light ON" : "Light OFF");
+void onSwitch2Change() {
+  setSwitchState(2, SWITCH_2_PIN, Switch2 ? true : false);
 }
 
-// Fan
-void onFanChange() {
-  digitalWrite(FAN_PIN, Fan ? HIGH : LOW);
-  Serial.println(Fan ? "Fan ON" : "Fan OFF");
+void onSwitch3Change() {
+  setSwitchState(3, SWITCH_3_PIN, Switch3 ? true : false);
 }
